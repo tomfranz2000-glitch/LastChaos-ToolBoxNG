@@ -79,7 +79,7 @@ static partial class Program
         Check(c.Professions.Rows(InfusionSchema.Effects).Count==4&&c.Professions.Rows(InfusionSchema.Offers).All(r=>r.Int("a_required_count")==250),"four initial offers each consume 250 original potions");
         Check(InfusionSchema.Tables.All(t=>ContentRecordingPolicy.AllowlistedTables.Any(a=>a.Key=="ep4_data/"+t.Name))&&!ContentRecordingPolicy.AllowlistedTables.Any(t=>t.Table is "t_alchemy_infusion_unlock" or "t_alchemy_work_order" or "t_alchemy_facility_unlock"),"content recording includes authored infusion tables and excludes all character ownership/receipts");
         Check(ContentRecordingPolicy.IsPlayerOwnedAlchemyTable("t_alchemy_facility_unlock")&&ContentRecordingPolicy.IsPlayerOwnedAlchemyTable("t_alchemy_work_order")&&!ContentRecordingPolicy.IsPlayerOwnedAlchemyTable(InfusionSchema.ConstructionCosts),"recording has an explicit protected player-table boundary separate from its authored allowlist");
-        ContentRecordingPolicy.ValidateCheckout(game);Check(ContentRecordingPolicy.AllowlistedTables.Count==132,"recording policy exactly matches all 132 authored seed tables");
+        ContentRecordingPolicy.ValidateCheckout(game);Check(ContentRecordingPolicy.AllowlistedTables.Count==136,"recording policy exactly matches all 136 authored seed tables");
         var copied=CraftingCatalog.Copy(c);Check(copied.Fingerprint()==initial&&!JsonSerializer.Serialize(copied).Contains("MagicIds"),"all authored infusion rows round-trip exactly without read-only metadata or progression");
         CraftingCatalog Draft() {var draft=CraftingCatalog.Copy(c);draft.Items=c.Items;draft.Professions.Infusions=c.Professions.Infusions;return draft;}
         var buildCosts=c.Professions.Rows(InfusionSchema.ConstructionCosts);

@@ -230,6 +230,7 @@ namespace LastChaos_ToolBoxNG
 				{ "Option Editor",				() => new OptionEditor(this) },
 				{ "Rare Option Editor",			() => new RareOptionEditor(this) },
 				{ "Professions Editor", () => new CraftingMasteryEditor(this) },
+				{ "Dimension Gate Editor", () => new DimensionGateEditor(this) },
 				{ "Crafting Editor — Legacy",			() => new CraftingEditor(this) },
 				{ "NPC Editor",					() => new NPCEditor(this) },
 				{ "Shop Editor",				() => new ShopEditor(this) },

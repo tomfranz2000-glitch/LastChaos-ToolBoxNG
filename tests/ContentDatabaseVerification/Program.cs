@@ -88,7 +88,9 @@ await using (var setup = new MySqlConnection(new MySqlConnectionStringBuilder(co
     foreach (string schema in new[] { "ep4_data", "ep4_db", "ep4_db_auth", "ep4_post" })
         using (var cmd = new MySqlCommand("CREATE DATABASE IF NOT EXISTS `" + schema + "` CHARACTER SET utf8mb4", setup)) await cmd.ExecuteNonQueryAsync();
 }
-Check(ContentRecordingPolicy.AllowlistedTables.Count == 132, "all 132 explicitly reviewed authored tables are covered");
+Check(ContentRecordingPolicy.AllowlistedTables.Count == 136, "all 136 explicitly reviewed authored tables are covered");
+Check(!ContentRecordingPolicy.AllowlistedTables.Any(t => t.Table is "t_dimension_gate_character" or "t_dimension_gate_entry"),
+    "Gate records and admission history are excluded from authored content");
 ContentRecordingPolicy.ValidateCheckout(checkout);
 foreach (ContentTable t in ContentRecordingPolicy.AllowlistedTables)
 {
@@ -141,8 +143,10 @@ await using (var snapshot = await ContentDatabaseSnapshot.CaptureAsync(checkout,
     try { snapshot.Query("utf8", "UPDATE t_item SET amount=3"); throw new Exception("Write accepted"); } catch (InvalidOperationException) { Check(true,"query rejects mutation"); }
     var timer = Stopwatch.StartNew();
     IReadOnlyDictionary<string,string> exports = await snapshot.DumpSeedsAsync();
-    Console.WriteLine($"TIMING batch canonical 132-table export: {timer.Elapsed.TotalSeconds:F2}s, {exports.Values.Sum(p=>new FileInfo(p).Length)} bytes");
-    Check(exports.Count == 132, "canonical exporter produces every approved seed");
+    Console.WriteLine($"TIMING batch canonical {exports.Count}-table export: {timer.Elapsed.TotalSeconds:F2}s, {exports.Values.Sum(p=>new FileInfo(p).Length)} bytes");
+    Check(exports.Count == ContentRecordingPolicy.AllowlistedTables.Count, "canonical exporter produces every approved seed");
+    Check(new[] { "settings", "tier", "spawn", "milestone" }.All(name =>
+        exports.ContainsKey($"x64-server/db/seeds/ep4_data/t_dimension_gate_{name}.sql")), "all four authored Gate tables are exported");
     Check(new[]{"t_transmutation_settings","t_transmutation_facility","t_transmutation_facility_ingredient","t_transmutation_offer","t_transmutation_item_rule"}.All(table=>exports.ContainsKey("x64-server/db/seeds/ep4_data/"+table+".sql")),"all five authored Crucible tables are exported");
     Check(new[]{"t_accessory_display_facility","t_accessory_display_facility_ingredient"}.All(table=>exports.ContainsKey("x64-server/db/seeds/ep4_data/"+table+".sql")),"both authored Accessory Display tables are exported");
     foreach(string table in new[]{"t_transmutation_wallet","t_transmutation_work_order","t_transmutation_receipt","t_transmutation_delivery","t_accessory_display","t_accessory_display_item","t_accessory_display_receipt"}) {try{snapshot.Query("utf8","SELECT * FROM ep4_db."+table);throw new Exception("Player data accepted");}catch(MySqlException){Check(true,"restricted reader cannot access "+table);}}
