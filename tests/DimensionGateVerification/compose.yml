@@ -1,0 +1,16 @@
+name: lc-dimension-gate-editor-tests
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: dimension_gate_verification_only
+      MARIADB_ROOT_PASSWORD: dimension-gate-fixture-only
+    ports:
+      - "127.0.0.1:33329:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

@@ -60,6 +60,10 @@ t_crafting_settings
 t_ct_item
 t_ct_item_1
 t_custom_mercenary
+t_dimension_gate_settings
+t_dimension_gate_tier
+t_dimension_gate_spawn
+t_dimension_gate_milestone
 t_drop_item_data
 t_drop_item_head
 t_drop_prob

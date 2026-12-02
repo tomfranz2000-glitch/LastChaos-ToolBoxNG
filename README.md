@@ -5,6 +5,9 @@ For this game's schema requirements, transactional saves, and the workflow to
 capture editor changes in Git, see [database compatibility and version control](database/README.md).
 The unfinished Quest Editor is unavailable; its copied write handlers targeted rare options.
 
+Open **Dimension Gate Editor** to balance its monsters, wave timing, spawn groups, rewards and entry rules.
+The [Dimension Gate editor guide](database/dimension-gate.md) covers the controls and how to apply a saved balance.
+
 # Concept of Global Tables
 * The idea behind the project is to have a fast and efficient tool in terms of requests to the DataBase Server. With that in mind I designed a scheme in which there are __Global Tables__, these are populated for the first time by the Tool that requires the information, and later said information can be used by another tool, Avoiding constants requests each time some Tool open.
 
